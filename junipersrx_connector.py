@@ -27,7 +27,6 @@ from phantom.base_connector import BaseConnector
 
 from junipersrx_consts import *
 
-
 JUNOS_STATEMENT_WORD_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
 
 
