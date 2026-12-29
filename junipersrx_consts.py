@@ -17,7 +17,9 @@ JUNIPERSRX_ERR_TEST_CONNECTIVITY_FAILED = "Test connectivity failed"
 JUNIPERSRX_ERR_DEVICE_CONNECTIVITY = "Error in connecting to device"
 JUNIPERSRX_ERR_PARSE_POLICY_DATA = "Unable to parse security policy config"
 JUNIPERSRX_ERR_NO_POLICY_ENTRIES_FOUND = "Could not find any security policies to update"
-JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND = "Did not find any policies with a 'permit' action. Need atleast one such policy."
+JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND = (
+    "Did not find any policies with a 'permit' action. Need atleast one such policy."
+)
 JUNIPERSRX_ERR_CONFIG_VALIDATION_FAILED = "Config validation failed"
 JUNIPERSRX_ERR_CONFIG_LOAD_FAILED = "Config load failed"
 JUNIPERSRX_ERR_CONFIG_COMMIT_FAILED = "Config commit failed"

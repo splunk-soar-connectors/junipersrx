@@ -93,20 +93,29 @@ class JuniperConnector(BaseConnector):
             self.append_to_message(JUNIPERSRX_ERR_TEST_CONNECTIVITY_FAILED)
             return self.get_status()
 
-        return self.set_status_save_progress(phantom.APP_SUCCESS, JUNIPERSRX_SUCC_TEST_CONNECTIVITY_PASSED)
+        return self.set_status_save_progress(
+            phantom.APP_SUCCESS, JUNIPERSRX_SUCC_TEST_CONNECTIVITY_PASSED
+        )
 
     def _get_application_set_apps(self, param, action_result, legacy=False):
         apps = []
         app_set_name = (
-            self._get_legacy_scoped_set_name(JUNIPERSRX_APP_SET, param) if legacy else self._get_scoped_set_name(JUNIPERSRX_APP_SET, param)
+            self._get_legacy_scoped_set_name(JUNIPERSRX_APP_SET, param)
+            if legacy
+            else self._get_scoped_set_name(JUNIPERSRX_APP_SET, param)
         )
-        get_app_set = f"show configuration applications application-set {app_set_name} | display xml"
+        get_app_set = (
+            f"show configuration applications application-set {app_set_name} | display xml"
+        )
 
         try:
             response = self._conn.command(command=get_app_set, format="xml")
         except Exception as e:
             self.debug_print(f"command Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e),
+                apps,
+            )
 
         response_dict = None
 
@@ -114,12 +123,20 @@ class JuniperConnector(BaseConnector):
             response_dict = xmltodict.parse(response.tostring)
         except Exception as e:
             self.debug_print(f"parse Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e),
+                apps,
+            )
 
         if not response_dict:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE),
+                apps,
+            )
 
-        apps = jsparse("rpc-reply.configuration.applications.application-set.application").find(response_dict)
+        apps = jsparse("rpc-reply.configuration.applications.application-set.application").find(
+            response_dict
+        )
 
         if len(apps) == 0:
             # Success because there is no apps
@@ -145,7 +162,10 @@ class JuniperConnector(BaseConnector):
             response = self._conn.command(command=get_address_set, format="xml")
         except Exception as e:
             self.debug_print(f"command Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e), addresses)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e),
+                addresses,
+            )
 
         response_dict = None
 
@@ -153,12 +173,20 @@ class JuniperConnector(BaseConnector):
             response_dict = xmltodict.parse(response.tostring)
         except Exception as e:
             self.debug_print(f"parse Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e), addresses)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e),
+                addresses,
+            )
 
         if not response_dict:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE), addresses)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE),
+                addresses,
+            )
 
-        addresses = jsparse("rpc-reply.configuration.security.address-book.address-set.address").find(response_dict)
+        addresses = jsparse(
+            "rpc-reply.configuration.security.address-book.address-set.address"
+        ).find(response_dict)
 
         if len(addresses) == 0:
             # Success because there is no addresses
@@ -178,13 +206,18 @@ class JuniperConnector(BaseConnector):
 
         to_zone = param[JUNIPERSRX_JSON_TO_ZONE]
 
-        get_config_cmd = f"show security policies from-zone {from_zone} to-zone {to_zone} | display xml"
+        get_config_cmd = (
+            f"show security policies from-zone {from_zone} to-zone {to_zone} | display xml"
+        )
 
         try:
             response = self._conn.command(command=get_config_cmd, format="xml")
         except Exception as e:
             self.debug_print(f"command Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e), policy_name)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e),
+                policy_name,
+            )
 
         response_dict = None
 
@@ -192,15 +225,28 @@ class JuniperConnector(BaseConnector):
             response_dict = xmltodict.parse(response.tostring)
         except Exception as e:
             self.debug_print(f"parse Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e), policy_name)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e),
+                policy_name,
+            )
 
         if not response_dict:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE), policy_name)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE),
+                policy_name,
+            )
 
-        policies = jsparse("rpc-reply.security-policies.security-context.policies").find(response_dict)
+        policies = jsparse("rpc-reply.security-policies.security-context.policies").find(
+            response_dict
+        )
 
         if len(policies) == 0:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND), policy_name)
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND
+                ),
+                policy_name,
+            )
 
         get_list = lambda x: x if type(x) is list else [x]
 
@@ -214,7 +260,9 @@ class JuniperConnector(BaseConnector):
             seq_no = policy["policy-information"]["policy-sequence-number"]
             action = policy["policy-information"]["policy-action"]["action-type"]
 
-            self.debug_print(f"Lowest Seq No: {lowest_seq_number}, Seq No: {seq_no}, Action: {action}")
+            self.debug_print(
+                f"Lowest Seq No: {lowest_seq_number}, Seq No: {seq_no}, Action: {action}"
+            )
 
             if action != "permit":
                 self.debug_print(f"{action} != permit, continue")
@@ -227,10 +275,17 @@ class JuniperConnector(BaseConnector):
 
             lowest_seq_number = seq_no
             policy_name = policy["policy-information"]["policy-name"]
-            self.debug_print(f"Got a lower permit, now Lowest Seq #: {lowest_seq_number} of Name: {policy_name}")
+            self.debug_print(
+                f"Got a lower permit, now Lowest Seq #: {lowest_seq_number} of Name: {policy_name}"
+            )
 
         if policy_name is None:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND), policy_name)
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, JUNIPERSRX_ERR_NO_ALLOW_POLICY_ENTRIES_FOUND
+                ),
+                policy_name,
+            )
 
         return (phantom.APP_SUCCESS, policy_name)
 
@@ -298,14 +353,20 @@ class JuniperConnector(BaseConnector):
 
         # remove the app from the app-set
         app_set_name = (
-            self._get_legacy_scoped_set_name(JUNIPERSRX_APP_SET, param) if legacy_names else self._get_scoped_set_name(JUNIPERSRX_APP_SET, param)
+            self._get_legacy_scoped_set_name(JUNIPERSRX_APP_SET, param)
+            if legacy_names
+            else self._get_scoped_set_name(JUNIPERSRX_APP_SET, param)
         )
         app_set_line = f"delete applications application-set {app_set_name} application {app_name}"
         config_cmd.append(app_set_line)
 
         # remove the policy if needed
         if remove_policy:
-            policy_name = JUNIPERSRX_APP_POLICY if legacy_names else self._get_scoped_name(JUNIPERSRX_APP_POLICY, param)
+            policy_name = (
+                JUNIPERSRX_APP_POLICY
+                if legacy_names
+                else self._get_scoped_name(JUNIPERSRX_APP_POLICY, param)
+            )
             policy_line = f"delete security policies from-zone {from_zone} to-zone {to_zone} policy {policy_name}"
             config_cmd.append(policy_line)
 
@@ -458,7 +519,11 @@ class JuniperConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        if phantom.is_fail(self._validate_config_words(param, action_result, JUNIPERSRX_JSON_FROM_ZONE, JUNIPERSRX_JSON_TO_ZONE)):
+        if phantom.is_fail(
+            self._validate_config_words(
+                param, action_result, JUNIPERSRX_JSON_FROM_ZONE, JUNIPERSRX_JSON_TO_ZONE
+            )
+        ):
             return action_result.get_status()
 
         block_ip = param[JUNIPERSRX_JSON_IP]
@@ -487,7 +552,9 @@ class JuniperConnector(BaseConnector):
                 break
 
         if addr_name is None:
-            status, legacy_addresses = self._get_address_set_addresses(param, action_result, legacy=True)
+            status, legacy_addresses = self._get_address_set_addresses(
+                param, action_result, legacy=True
+            )
             if phantom.is_fail(status):
                 return action_result.get_status()
             legacy_addr_name = self._get_legacy_addr_name(block_ip, param)
@@ -515,12 +582,18 @@ class JuniperConnector(BaseConnector):
         config_cmd.append(address_set_line)
 
         # remove the address from the address book
-        address_book_line = f"delete security address-book {JUNIPERSRX_ADDRESS_BOOK} address {addr_name}"
+        address_book_line = (
+            f"delete security address-book {JUNIPERSRX_ADDRESS_BOOK} address {addr_name}"
+        )
         config_cmd.append(address_book_line)
 
         # remove the policy if needed
         if remove_policy:
-            policy_name = JUNIPERSRX_ADDRESS_POLICY if legacy_names else self._get_scoped_name(JUNIPERSRX_ADDRESS_POLICY, param)
+            policy_name = (
+                JUNIPERSRX_ADDRESS_POLICY
+                if legacy_names
+                else self._get_scoped_name(JUNIPERSRX_ADDRESS_POLICY, param)
+            )
             policy_line = f"delete security policies from-zone {from_zone} to-zone {to_zone} policy {policy_name}"
             config_cmd.append(policy_line)
 
@@ -546,14 +619,18 @@ class JuniperConnector(BaseConnector):
             self._conn.validate()
         except Exception as e:
             self.debug_print(f"validate Exception: {e!s}")
-            return action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_CONFIG_VALIDATION_FAILED, e)
+            return action_result.set_status(
+                phantom.APP_ERROR, JUNIPERSRX_ERR_CONFIG_VALIDATION_FAILED, e
+            )
 
         # Now Commit the config
         try:
             self._conn.commit()
         except Exception as e:
             self.debug_print(f"commit Exception: {e!s}")
-            return action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_CONFIG_COMMIT_FAILED, e)
+            return action_result.set_status(
+                phantom.APP_ERROR, JUNIPERSRX_ERR_CONFIG_COMMIT_FAILED, e
+            )
 
         return phantom.APP_SUCCESS
 
@@ -565,7 +642,11 @@ class JuniperConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        if phantom.is_fail(self._validate_config_words(param, action_result, JUNIPERSRX_JSON_FROM_ZONE, JUNIPERSRX_JSON_TO_ZONE)):
+        if phantom.is_fail(
+            self._validate_config_words(
+                param, action_result, JUNIPERSRX_JSON_FROM_ZONE, JUNIPERSRX_JSON_TO_ZONE
+            )
+        ):
             return action_result.get_status()
 
         block_ip = param[JUNIPERSRX_JSON_IP]
@@ -641,7 +722,10 @@ class JuniperConnector(BaseConnector):
             response = self._conn.command(command=get_app_set, format="xml")
         except Exception as e:
             self.debug_print(f"command Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_COMMAND_EXEC, e),
+                apps,
+            )
 
         response_dict = None
 
@@ -649,10 +733,16 @@ class JuniperConnector(BaseConnector):
             response_dict = xmltodict.parse(response.tostring)
         except Exception as e:
             self.debug_print(f"parse Exception: {e!s}")
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_PARSE_RESPONSE, e),
+                apps,
+            )
 
         if not response_dict:
-            return (action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE), apps)
+            return (
+                action_result.set_status(phantom.APP_ERROR, JUNIPERSRX_ERR_EMPTY_RESPONSE),
+                apps,
+            )
 
         get_list = lambda x: x if type(x) is list else [x]
 
@@ -666,7 +756,9 @@ class JuniperConnector(BaseConnector):
         #     for app in apps:
         #         action_result.add_data({'name': app['name'], 'type': 'set'})
 
-        apps = jsparse("rpc-reply.configuration.groups.applications.application").find(response_dict)
+        apps = jsparse("rpc-reply.configuration.groups.applications.application").find(
+            response_dict
+        )
 
         if len(apps) > 0:
             # there should be only one
@@ -677,7 +769,9 @@ class JuniperConnector(BaseConnector):
 
         action_result.set_summary({JUNIPERSRX_JSON_TOTAL_APPLICATIONS: total_apps})
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully recived application list")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully recived application list"
+        )
 
     def _close_session(self):
         if self._conn is not None:
