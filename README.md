@@ -1,7 +1,7 @@
 # Juniper SRX
 
 Publisher: Splunk <br>
-Connector Version: 2.0.23 <br>
+Connector Version: 2.1.0 <br>
 Product Vendor: Juniper Networks <br>
 Product Name: Juniper SRX <br>
 Minimum Product Version: 6.3.0
