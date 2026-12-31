@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.1 <br>
 Product Vendor: Juniper Networks <br>
 Product Name: Juniper SRX <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app implements various containment and investigative actions on a Juniper SRX device. Uses port 830 by default if no port is set
 
