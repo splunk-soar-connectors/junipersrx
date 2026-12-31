@@ -356,7 +356,7 @@ class JuniperConnector(BaseConnector):
             )
 
         # Check if the policy needs to be changed
-        remove_policy = True if len(apps) == 1 else False
+        remove_policy = bool(len(apps) == 1)
 
         # remove the app from the app-set
         app_set_name = (
@@ -582,7 +582,7 @@ class JuniperConnector(BaseConnector):
             )
 
         # Check if the policy needs to be changed
-        remove_policy = True if len(addresses) == 1 else False
+        remove_policy = bool(len(addresses) == 1)
 
         # remove the address from the address-set
         address_set_name = (
