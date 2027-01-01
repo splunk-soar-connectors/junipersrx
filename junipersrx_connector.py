@@ -796,7 +796,7 @@ class JuniperConnector(BaseConnector):
         if self._conn is not None:
             try:
                 self._conn.unlock()
-            except:
+            except BaseException:
                 pass
 
             if self._conn.connected:
@@ -837,7 +837,7 @@ if __name__ == "__main__":
 
     try:
         import simplejson as json
-    except:
+    except BaseException:
         pass
     import pudb
 
