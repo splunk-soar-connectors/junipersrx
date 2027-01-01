@@ -1,4 +1,4 @@
-# File: junipersrx_connector.py
+# This source file is junipersrx_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -765,15 +765,7 @@ class JuniperConnector(BaseConnector):
 
         get_list = lambda x: x if type(x) is list else [x]
 
-        # app_sets = jsparse('rpc-reply.configuration.groups.applications.application-set').find(response_dict)
-
         total_apps = 0
-        # if len(app_sets) > 0:
-        #     # there should be only one
-        #     apps = get_list(app_sets[0].value)
-        #     total_apps += len(apps)
-        #     for app in apps:
-        #         action_result.add_data({'name': app['name'], 'type': 'set'})
 
         apps = jsparse("rpc-reply.configuration.groups.applications.application").find(
             response_dict
